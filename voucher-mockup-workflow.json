@@ -1,0 +1,296 @@
+{
+  "name": "voucher-mockup-workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Generate Contract",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Contract Duration"
+            },
+            {
+              "fieldLabel": "Chamber of Commerce number",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Salutation",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Mr"
+                  },
+                  {
+                    "option": "Ms"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Reporting Frequency"
+            },
+            {
+              "fieldLabel": "First name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Last name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "E-mail",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone number",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        240,
+        -176
+      ],
+      "id": "e674b867-49af-4408-9f1a-e99f69ba1a05",
+      "name": "On form submission",
+      "webhookId": "0228d5c5-97e6-4597-8369-c68742239a3b"
+    },
+    {
+      "parameters": {
+        "operation": "copy",
+        "fileId": {
+          "__rl": true,
+          "value": "1UG7_3ysVOYduO3exMsKEvC2UUWWejxWSlh7F3_DUM7U",
+          "mode": "list",
+          "cachedResultName": "Limburg Tourism Voucher Project – Application Form ",
+          "cachedResultUrl": "https://docs.google.com/document/d/1UG7_3ysVOYduO3exMsKEvC2UUWWejxWSlh7F3_DUM7U/edit?usp=drivesdk"
+        },
+        "name": "=Contract for {{ $json['Company name'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        464,
+        -176
+      ],
+      "id": "61eb5c29-757a-4d14-8642-0e2386a72fcc",
+      "name": "Make Copy of Template",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mK5cgXOVKLGz0wAj",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ $json.id }}",
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "replaceAll",
+              "text": " {{company_name}}",
+              "replaceText": "={{ $('On form submission').item.json['Company name'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{kvk_number}}",
+              "replaceText": "={{ $('On form submission').item.json['Chamber of Commerce number'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{salutation}}",
+              "replaceText": "={{ $('On form submission').item.json.Salutation }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{first_name}}",
+              "replaceText": "={{ $('On form submission').item.json['First name'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{last_name}}",
+              "replaceText": "={{ $('On form submission').item.json['Last name'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{email}}",
+              "replaceText": "={{ $('On form submission').item.json['E-mail'] }}"
+            },
+            {
+              "action": "replaceAll",
+              "text": "{{phone}}",
+              "replaceText": "={{ $('On form submission').item.json['Phone number'] }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocs",
+      "typeVersion": 2,
+      "position": [
+        688,
+        -176
+      ],
+      "id": "5d3ede17-dfc8-4ac5-8d8c-6f5f6176b0b4",
+      "name": "Change Custom Variables",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "iJ0rYDdyNfSFXKwi",
+          "name": "Google Docs account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.documentId }}",
+          "mode": "id"
+        },
+        "options": {
+          "binaryPropertyName": "data",
+          "googleFileConversion": {
+            "conversion": {
+              "docsToFormat": "application/pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        912,
+        -176
+      ],
+      "id": "32141304-60e1-45ea-8ef4-1a0f32510d8a",
+      "name": "Generate PDF",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mK5cgXOVKLGz0wAj",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Make Copy of Template').item.json.name }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list",
+          "cachedResultName": "/ (Root folder)",
+          "cachedResultUrl": "https://drive.google.com/drive"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        1120,
+        -176
+      ],
+      "id": "8285ac5f-d0aa-4bb3-b7b7-c6c6c68a3962",
+      "name": "Add PDF To Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "mK5cgXOVKLGz0wAj",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Company name": "Bright Horizon Travel",
+          "Contract Duration": "",
+          "Chamber of Commerce number": "87654321",
+          "Salutation": "Ms",
+          "Reporting Frequency": "",
+          "First name": "Emma",
+          "Last name": "Johnson",
+          "E-mail": "emma.johnson@example.com",
+          "Phone number": "+31 6 1234 5678",
+          "submittedAt": "2025-10-16T23:04:40.447-06:00",
+          "formMode": "test"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "Make Copy of Template",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Make Copy of Template": {
+      "main": [
+        [
+          {
+            "node": "Change Custom Variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Change Custom Variables": {
+      "main": [
+        [
+          {
+            "node": "Generate PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate PDF": {
+      "main": [
+        [
+          {
+            "node": "Add PDF To Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "a6ede0bd-6831-47d5-9ae7-a900c09c7e58",
+  "meta": {
+    "instanceId": "394200f6fada6c74ebb7bca1579b45b52e4538176d55dd271dd6d0e643be06f8"
+  },
+  "id": "zQtm4wroMMUIM8y1",
+  "tags": []
+}
